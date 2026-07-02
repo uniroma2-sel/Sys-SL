@@ -1,0 +1,16 @@
+{
+  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/gr/",
+  "simulationType": "DISTRIBUTED",
+  "federationName": "SpaceSystemFederation",
+  "federateName": "GroundStation",
+  "controller": false,
+  "numbersOfFederates": 2,
+  "rtiHostName": "localhost",
+  "rtiPortNumber": 8989,
+  "simulationLength": 31536000 ,
+  "numberOfTokens": 10000,
+  "timeUnit": "SECONDS",
+  "precision": 2,
+  "lookahead": 0.1,
+  "seed": 202511061230
+}

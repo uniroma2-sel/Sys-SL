@@ -1,0 +1,48 @@
+package it.uniroma2.sel.syssl.behavior;
+
+import it.uniroma2.sel.ebpmn.bpmn.FlowNode;
+import it.uniroma2.sel.ebpmn.bpmn.Participant;
+import it.uniroma2.sel.ebpmn.bpmn.tasks.ReceiveTask;
+import it.uniroma2.sel.ebpmn.exceptions.BPMNException;
+import it.uniroma2.sel.ebpmn.generators.RandomVariableGenerator;
+import it.uniroma2.sel.ebpmn.resources.Resource;
+
+/**
+ * Sys-SL AcceptAction: corresponds to a SysML v2 accept action usage.
+ *
+ * Extends eBPMN ReceiveTask — models the act of receiving a message as an
+ * action with a duration (service time) executed by a Part (resource).
+ * The action synchronises an incoming token with an incoming message,
+ * then processes the token using the service time generator.
+ * The action can fail if the associated Part is unavailable.
+ *
+ *
+ * Mapping: SysML v2 accept action usage → Sys-SL AcceptAction → eBPMN ReceiveTask
+ */
+public class AcceptAction extends ReceiveTask implements SysAction {
+
+    /**
+     * @param name            node name
+     * @param p               owning participant
+     * @param serviceTimeGen  service time distribution (e.g. reception/processing time)
+     */
+    public AcceptAction(String name, Participant p, RandomVariableGenerator serviceTimeGen) {
+        super(name, p, serviceTimeGen);
+    }
+
+    @Override
+    public <T extends FlowNode> T then(T target) {
+        try {
+            this.addOutGoingEdge(target);
+        } catch (BPMNException e) {
+            throw new RuntimeException("Error wiring AcceptAction '" + this.getName()
+                    + "' -> '" + target.getName() + "': " + e.getMessage(), e);
+        }
+        return target;
+    }
+
+    @Override
+    public void addResource(Resource r) {
+        super.addResource(r);
+    }
+}

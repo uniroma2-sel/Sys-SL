@@ -1,0 +1,16 @@
+{
+  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/sat/",
+  "simulationType": "DISTRIBUTED",
+  "federationName": "SpaceSystemFederation",
+  "federateName": "Satellite",
+  "controller": true,
+  "numbersOfFederates": 2,
+  "rtiHostName": "localhost",
+  "rtiPortNumber": 8989,
+  "simulationLength": 31536000 ,
+  "numberOfTokens": 5000,
+  "timeUnit": "SECONDS",
+  "precision": 2,
+  "lookahead": 0.1,
+  "seed": 202511061230
+}

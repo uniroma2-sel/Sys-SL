@@ -1,0 +1,9 @@
+{
+  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/spacesystem/",
+  "simulationType": "LOCAL",
+  "timeUnit": "SECONDS",
+  "simulationLength": 36000000,
+  "numberOfTokens": 1000,
+  "precision": 2,
+  "seed": 202601010000
+}
