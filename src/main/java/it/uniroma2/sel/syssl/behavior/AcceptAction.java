@@ -3,7 +3,9 @@ package it.uniroma2.sel.syssl.behavior;
 import it.uniroma2.sel.ebpmn.bpmn.FlowNode;
 import it.uniroma2.sel.ebpmn.bpmn.Participant;
 import it.uniroma2.sel.ebpmn.bpmn.tasks.ReceiveTask;
+import it.uniroma2.sel.ebpmn.events.TokenServiceCompleted;
 import it.uniroma2.sel.ebpmn.exceptions.BPMNException;
+import it.uniroma2.sel.ebpmn.exceptions.UnexpectedEvent;
 import it.uniroma2.sel.ebpmn.generators.RandomVariableGenerator;
 import it.uniroma2.sel.ebpmn.resources.Resource;
 
@@ -16,10 +18,17 @@ import it.uniroma2.sel.ebpmn.resources.Resource;
  * then processes the token using the service time generator.
  * The action can fail if the associated Part is unavailable.
  *
+ * An optional {@link OnCompleted} hook can be supplied at construction time.
+ * It is invoked after service completes for each token (after the resource is
+ * freed and the continuation token is scheduled) but before the engine dequeues
+ * the next event — the correct window for updating a {@link WhileLoop} condition.
  *
  * Mapping: SysML v2 accept action usage → Sys-SL AcceptAction → eBPMN ReceiveTask
  */
 public class AcceptAction extends ReceiveTask implements SysAction {
+
+    /** Optional post-service callback. Null when no hook is needed. */
+    private final OnCompleted hook;
 
     /**
      * @param name            node name
@@ -28,6 +37,18 @@ public class AcceptAction extends ReceiveTask implements SysAction {
      */
     public AcceptAction(String name, Participant p, RandomVariableGenerator serviceTimeGen) {
         super(name, p, serviceTimeGen);
+        this.hook = null;
+    }
+
+    /**
+     * @param name            node name
+     * @param p               owning participant
+     * @param serviceTimeGen  service time distribution (e.g. reception/processing time)
+     * @param hook            callback invoked on service completion; must not be null
+     */
+    public AcceptAction(String name, Participant p, RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        super(name, p, serviceTimeGen);
+        this.hook = hook;
     }
 
     @Override
@@ -44,5 +65,14 @@ public class AcceptAction extends ReceiveTask implements SysAction {
     @Override
     public void addResource(Resource r) {
         super.addResource(r);
+    }
+
+    /** Extends ReceiveTask's completion logic with the optional {@link OnCompleted} hook. */
+    @Override
+    protected void completeTokenService(TokenServiceCompleted token) throws UnexpectedEvent {
+        super.completeTokenService(token);
+        if (hook != null && !token.isCancelled()) {
+            hook.accept(token.getTokenId(), token.getTime());
+        }
     }
 }

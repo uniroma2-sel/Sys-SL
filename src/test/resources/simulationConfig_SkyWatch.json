@@ -1,0 +1,16 @@
+{
+  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/skywatch/drone/",
+  "simulationType": "DISTRIBUTED",
+  "federationName": "SkyWatchFederation",
+  "federateName": "SkyWatch",
+  "controller": false,
+  "numbersOfFederates": 2,
+  "rtiHostName": "localhost",
+  "rtiPortNumber": 8989,
+  "simulationLength": 18000.0,
+  "numberOfTokens": 1,
+  "timeUnit": "SECONDS",
+  "precision": 3,
+  "lookahead": 0.1,
+  "seed": 12345
+}

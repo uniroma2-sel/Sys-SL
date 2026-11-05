@@ -16,8 +16,7 @@ import it.uniroma2.sel.syssl.structure.SysMLSystem;
 /**
  * Top-level facade for a Sys-SL simulation model.
  *
- * Corresponds to the top-level SysML v2 part def (e.g. SpaceSystem).
- * Wraps eBPMN Collaboration and ExecutionEngine.
+ * Corresponds to the context or the top-level SysML v2 part def
  *
  * Usage:
  *   SimulationModel sim = new SimulationModel("SpaceSystem", config);

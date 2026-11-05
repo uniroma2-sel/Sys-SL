@@ -10,11 +10,14 @@ import it.uniroma2.sel.ebpmn.resources.policies.QueueOnFailure;
 import it.uniroma2.sel.ebpmn.resources.policies.TokenOnFailure;
 import it.uniroma2.sel.syssl.behavior.AcceptAction;
 import it.uniroma2.sel.syssl.behavior.Action;
+import it.uniroma2.sel.syssl.behavior.OnCompleted;
 import it.uniroma2.sel.syssl.behavior.SendAction;
 import it.uniroma2.sel.syssl.behavior.control.Decide;
 import it.uniroma2.sel.syssl.behavior.control.Fork;
+import it.uniroma2.sel.syssl.behavior.control.ForLoop;
 import it.uniroma2.sel.syssl.behavior.control.Join;
 import it.uniroma2.sel.syssl.behavior.control.Merge;
+import it.uniroma2.sel.syssl.behavior.control.WhileLoop;
 
 /**
  * Abstract base class for all Sys-SL structural elements corresponding to
@@ -158,6 +161,31 @@ public abstract class Part {
         return action;
     }
 
+    /**
+     * Creates an {@link Action} node with a post-service {@link OnCompleted} hook.
+     *
+     * <p>The hook is invoked synchronously after the action completes service for
+     * each token — after the resource is freed and the continuation token is
+     * scheduled, but before the engine dequeues the next event.  This is the
+     * correct window for updating a {@link WhileLoop} condition:
+     *
+     * <pre>
+     *   WhileLoop loop = sensor.whileLoop("readLoop");
+     *   Action read = sensor.addAction("readSensor", gen,
+     *       (tokenId, time) -&gt; loop.setCondition(tokenId, sensorValue &gt; threshold));
+     * </pre>
+     *
+     * @param name           action name
+     * @param serviceTimeGen service time distribution
+     * @param hook           callback invoked on service completion; must not be null
+     * @return the created {@link Action} node
+     */
+    public Action addAction(String name, RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        Action action = new Action(name, system.getParticipant(), serviceTimeGen, hook);
+        action.addResource(resource);
+        return action;
+    }
+
     // -------------------------------------------------------------------------
     // Message-flow factory methods — Part-to-Part (intra-system)
     // -------------------------------------------------------------------------
@@ -186,6 +214,15 @@ public abstract class Part {
         return accept;
     }
 
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public AcceptAction acceptFrom(String name, RemoteSystem source, String messageLabel,
+                                   RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        AcceptAction accept = new AcceptAction(name, system.getParticipant(), serviceTimeGen, hook);
+        accept.addResource(resource);
+        acceptRegistry.put(messageLabel, accept);
+        return accept;
+    }
+
     /**
      * Creates an {@link AcceptAction} for intra-system message reception and
      * registers it under {@code messageLabel} in this Part's local registry.
@@ -202,6 +239,15 @@ public abstract class Part {
     public AcceptAction acceptFrom(String name, String messageLabel,
                                    RandomVariableGenerator serviceTimeGen) {
         AcceptAction accept = new AcceptAction(name, system.getParticipant(), serviceTimeGen);
+        accept.addResource(resource);
+        acceptRegistry.put(messageLabel, accept);
+        return accept;
+    }
+
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public AcceptAction acceptFrom(String name, String messageLabel,
+                                   RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        AcceptAction accept = new AcceptAction(name, system.getParticipant(), serviceTimeGen, hook);
         accept.addResource(resource);
         acceptRegistry.put(messageLabel, accept);
         return accept;
@@ -238,6 +284,22 @@ public abstract class Part {
         return send;
     }
 
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public SendAction sendTo(String name, Part target, String messageLabel,
+                             RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        AcceptAction targetAccept = target.getAcceptAction(messageLabel);
+        if (targetAccept == null) {
+            throw new IllegalStateException(
+                    "No AcceptAction registered for label '" + messageLabel
+                            + "' in Part '" + target.getName()
+                            + "'. Call acceptFrom(name, label, gen) on the target Part first.");
+        }
+        SendAction send = new SendAction(name, system.getParticipant(), serviceTimeGen, hook);
+        send.addResource(resource);
+        send.addMessageFlow(targetAccept, messageLabel);
+        return send;
+    }
+
     // -------------------------------------------------------------------------
     // Message-flow factory methods — SysMLSystem-to-SysMLSystem (inter-system)
     // -------------------------------------------------------------------------
@@ -262,6 +324,15 @@ public abstract class Part {
     public AcceptAction acceptFrom(String name, SysMLSystem source, String messageLabel,
                                    RandomVariableGenerator serviceTimeGen) {
         AcceptAction accept = new AcceptAction(name, system.getParticipant(), serviceTimeGen);
+        accept.addResource(resource);
+        system.registerAcceptAction(messageLabel, accept);
+        return accept;
+    }
+
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public AcceptAction acceptFrom(String name, SysMLSystem source, String messageLabel,
+                                   RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        AcceptAction accept = new AcceptAction(name, system.getParticipant(), serviceTimeGen, hook);
         accept.addResource(resource);
         system.registerAcceptAction(messageLabel, accept);
         return accept;
@@ -300,6 +371,23 @@ public abstract class Part {
         return send;
     }
 
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public SendAction sendTo(String name, SysMLSystem target, String messageLabel,
+                             RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        AcceptAction targetAccept = target.getAcceptAction(messageLabel);
+        if (targetAccept == null) {
+            throw new IllegalStateException(
+                    "No AcceptAction registered for label '" + messageLabel
+                            + "' in SysMLSystem '" + target.getName()
+                            + "'. Call acceptFrom(name, " + target.getName()
+                            + ", \"" + messageLabel + "\", gen) on a Part in the target system first.");
+        }
+        SendAction send = new SendAction(name, system.getParticipant(), serviceTimeGen, hook);
+        send.addResource(resource);
+        send.addMessageFlow(targetAccept, messageLabel);
+        return send;
+    }
+
     // -------------------------------------------------------------------------
     // Message-flow factory method — HLA distributed simulation
     // -------------------------------------------------------------------------
@@ -327,6 +415,15 @@ public abstract class Part {
     public SendAction sendTo(String name, RemoteNode remoteNode, String messageLabel,
                              RandomVariableGenerator serviceTimeGen) {
         SendAction send = new SendAction(name, system.getParticipant(), serviceTimeGen);
+        send.addResource(resource);
+        send.addMessageFlow(remoteNode, messageLabel);
+        return send;
+    }
+
+    /** Variant with post-service {@link OnCompleted} hook. */
+    public SendAction sendTo(String name, RemoteNode remoteNode, String messageLabel,
+                             RandomVariableGenerator serviceTimeGen, OnCompleted hook) {
+        SendAction send = new SendAction(name, system.getParticipant(), serviceTimeGen, hook);
         send.addResource(resource);
         send.addMessageFlow(remoteNode, messageLabel);
         return send;
@@ -375,6 +472,49 @@ public abstract class Part {
      */
     public Join join(String name, int expectedBranches) {
         return new Join(name, system.getParticipant(), expectedBranches);
+    }
+
+    /**
+     * Creates a {@link ForLoop} that repeats a body of actions exactly {@code n} times.
+     *
+     * @param name base name — internal nodes get suffixes "_entry" and "_exit"
+     * @param n    number of iterations (must be ≥ 1)
+     * @return the created {@link ForLoop}
+     */
+    public ForLoop forLoop(String name, int n) {
+        return new ForLoop(name, system.getParticipant(), n);
+    }
+
+    /**
+     * Creates a {@link WhileLoop} with do-while semantics (default condition = {@code true}).
+     *
+     * <p>The loop body always executes at least once.  The condition is updated by
+     * calling {@link WhileLoop#setCondition(String, boolean)}, typically from an
+     * {@link OnCompleted} hook on a body action:
+     *
+     * <pre>
+     *   WhileLoop loop = sensor.whileLoop("readLoop");
+     *   Action read = sensor.addAction("readSensor", gen,
+     *       (tokenId, time) -&gt; loop.setCondition(tokenId, sensorValue &gt; threshold));
+     * </pre>
+     *
+     * @param name base name — internal nodes get suffixes "_entry" and "_exit"
+     * @return the created {@link WhileLoop}
+     */
+    public WhileLoop whileLoop(String name) {
+        return new WhileLoop(name, system.getParticipant());
+    }
+
+    /**
+     * Creates a {@link WhileLoop} with explicit default condition.
+     *
+     * @param name            base name — internal nodes get suffixes "_entry" and "_exit"
+     * @param defaultContinue condition used before any hook fires;
+     *                        {@code true} = do-while, {@code false} = while
+     * @return the created {@link WhileLoop}
+     */
+    public WhileLoop whileLoop(String name, boolean defaultContinue) {
+        return new WhileLoop(name, system.getParticipant(), defaultContinue);
     }
 
     // -------------------------------------------------------------------------
