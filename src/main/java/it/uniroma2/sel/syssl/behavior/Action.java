@@ -23,7 +23,8 @@ import it.uniroma2.sel.ebpmn.resources.Resource;
  * finishes (resource freed, log written, next token forwarded) but before the
  * engine dequeues the next event.  Because the simulation engine is
  * single-threaded, this ordering guarantee holds without any synchronisation:
- * the hook updates shared state (e.g. a {@link WhileLoop} condition) that the
+ * the hook updates shared state (e.g. a
+ * {@link it.uniroma2.sel.syssl.behavior.control.WhileLoop} condition) that the
  * next node will read only when the engine picks up its queued event.
  *
  * <p>Typical use — update a WhileLoop condition based on what the action "observed":
@@ -113,9 +114,9 @@ public class Action extends Task implements SysAction {
      *
      * <p>The hook fires AFTER the continuation token has been placed in the engine
      * queue but BEFORE the engine dequeues it (single-threaded DES).  This is the
-     * correct window for updating a {@link WhileLoop} condition: by the time the
-     * engine picks up the next event and routes it through {@code LoopExit}, the
-     * condition map already holds the value set by the hook.
+     * correct window for updating a {@link it.uniroma2.sel.syssl.behavior.control.WhileLoop}
+     * condition: by the time the engine picks up the next event and routes it
+     * through {@code LoopExit}, the condition map already holds the value set by the hook.
      *
      * <p>If the token was cancelled (resource failed mid-service), the super call
      * returns immediately without forwarding the token, so the hook must not fire
