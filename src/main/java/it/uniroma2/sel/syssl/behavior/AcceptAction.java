@@ -21,7 +21,8 @@ import it.uniroma2.sel.ebpmn.resources.Resource;
  * An optional {@link OnCompleted} hook can be supplied at construction time.
  * It is invoked after service completes for each token (after the resource is
  * freed and the continuation token is scheduled) but before the engine dequeues
- * the next event — the correct window for updating a {@link WhileLoop} condition.
+ * the next event — the correct window for updating a
+ * {@link it.uniroma2.sel.syssl.behavior.control.WhileLoop} condition.
  *
  * Mapping: SysML v2 accept action usage → Sys-SL AcceptAction → eBPMN ReceiveTask
  */
