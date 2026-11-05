@@ -7,6 +7,7 @@ import it.uniroma2.sel.ebpmn.logger.CSVLogger;
 import it.uniroma2.sel.ebpmn.resources.policies.QueueOnFailure;
 import it.uniroma2.sel.ebpmn.resources.policies.StandbyMode;
 import it.uniroma2.sel.ebpmn.resources.policies.TokenOnFailure;
+import it.uniroma2.sel.syssl.SimulationArgs;
 import it.uniroma2.sel.syssl.SimulationModel;
 import it.uniroma2.sel.syssl.behavior.AcceptAction;
 import it.uniroma2.sel.syssl.behavior.Action;
@@ -35,7 +36,7 @@ public class SkyWatch_Drone {
         // --- Simulation configuration ---
         SimulationConfig config;
         try {
-            config = SimulationConfig.load(
+            config = SimulationArgs.load(args,
                     "src/test/resources/simulationConfig_SkyWatch.json");
         } catch (IOException e) {
             throw new RuntimeException("Cannot load simulation config", e);

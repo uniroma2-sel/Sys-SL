@@ -2,6 +2,7 @@ import it.uniroma2.sel.ebpmn.configuration.SimulationConfig;
 import it.uniroma2.sel.ebpmn.generators.DeterministicGenerator;
 import it.uniroma2.sel.ebpmn.generators.ExponentialGenerator;
 import it.uniroma2.sel.ebpmn.logger.CSVLogger;
+import it.uniroma2.sel.syssl.SimulationArgs;
 import it.uniroma2.sel.syssl.SimulationModel;
 import it.uniroma2.sel.syssl.behavior.AcceptAction;
 import it.uniroma2.sel.syssl.behavior.SendAction;
@@ -22,7 +23,7 @@ public class SkyWatch_GCS {
         // --- Simulation configuration ---
         SimulationConfig config;
         try {
-            config = SimulationConfig.load(
+            config = SimulationArgs.load(args,
                     "src/test/resources/simulationConfig_GCS.json");
         } catch (IOException e) {
             throw new RuntimeException("Cannot load simulation config", e);
