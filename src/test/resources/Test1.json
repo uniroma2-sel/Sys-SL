@@ -1,5 +1,5 @@
 {
-  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/Test1/",
+  "outputFolder": "src/test/output/Test1/",
   "simulationType": "LOCAL",
   "timeUnit": "SECONDS",
   "simulationLength": 100,

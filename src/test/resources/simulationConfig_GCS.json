@@ -1,5 +1,5 @@
 {
-  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/skywatch/gcs/",
+  "outputFolder": "src/test/output/skywatch/gcs/",
   "simulationType": "DISTRIBUTED",
   "federationName": "SkyWatchFederation",
   "federateName": "GCS",

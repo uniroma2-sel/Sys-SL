@@ -1,5 +1,5 @@
 {
-  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/gr/",
+  "outputFolder": "src/test/output/gr/",
   "simulationType": "DISTRIBUTED",
   "federationName": "SpaceSystemFederation",
   "federateName": "GroundStation",

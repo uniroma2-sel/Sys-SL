@@ -1,0 +1,9 @@
+{
+  "outputFolder": "src/test/output/Test_ForLoop/",
+  "simulationType": "LOCAL",
+  "timeUnit": "SECONDS",
+  "simulationLength": 1000,
+  "numberOfTokens": 3,
+  "precision": 2,
+  "seed": 202601010000
+}

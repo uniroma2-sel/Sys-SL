@@ -10,8 +10,8 @@ BASE_SEED=${2:-1000}
 DRONE_CLASS=SkyWatch_Drone_DualCamera
 LABEL=dualcamera
 PROJECT=$(pwd)
-JAVA=/Users/boccia/Library/Java/JavaVirtualMachines/openjdk-25/Contents/Home/bin/java
-M2=/Users/boccia/.m2/repository
+JAVA=${JAVA:-java}                    # override with JAVA=/path/to/java
+M2=${M2:-$HOME/.m2/repository}       # local Maven repository
 CP="$PROJECT/target/test-classes:$PROJECT/target/classes:\
 $M2/it/uniroma2/sel/ebpmn/1.0-SNAPSHOT/ebpmn-1.0-SNAPSHOT.jar:\
 $M2/com/fasterxml/jackson/core/jackson-databind/2.18.3/jackson-databind-2.18.3.jar:\

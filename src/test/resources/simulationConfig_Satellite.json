@@ -1,5 +1,5 @@
 {
-  "outputFolder": "/Users/boccia/IdeaProjects/Sys-SL/src/test/output/sat/",
+  "outputFolder": "src/test/output/sat/",
   "simulationType": "DISTRIBUTED",
   "federationName": "SpaceSystemFederation",
   "federateName": "Satellite",
