@@ -16,7 +16,17 @@ The Sys-SL federates are in `src/test/java`:
 
 - `SkyWatch_GCS.java`: ground control station federate (federation controller);
 - `SkyWatch_Drone_DualAntenna.java` and `SkyWatch_Drone_DualCamera.java`: drone
-  federate for the two design alternatives.
+  federate for the two design alternatives, generated from the model by SysSLGen
+  (https://github.com/uniroma2-sel/SysSLGen); the only manual revision is the number
+  of iterations of the two `for` loops, marked in the code;
+- `SkyWatch_Drone_DualAntenna_Manual.java` and `SkyWatch_Drone_DualCamera_Manual.java`:
+  reference implementation of the drone federate, developed manually from the same
+  model and used to validate the generated code.
+
+The configuration files of the drone federates are in `src/test/resources`
+(`simulationConfig_SkyWatch_DualAntenna.json` and
+`simulationConfig_SkyWatch_DualCamera.json` for the generated federates,
+`simulationConfig_SkyWatch.json` for the reference implementation).
 
 ## Running the experiments
 

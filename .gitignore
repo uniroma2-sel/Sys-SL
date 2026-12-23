@@ -34,12 +34,10 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Claude ###
-.claude/
-**/Claude outputs/
-
 ### Raw simulation results (published as a release asset) ###
 src/test/output/skywatch/dualantenna/
 src/test/output/skywatch/dualcamera/
+src/test/output/skywatch/dualantenna_manual/
+src/test/output/skywatch/dualcamera_manual/
 src/test/output/skywatch/*.tar.gz
 src/test/output/skywatch/req1_curves.csv
